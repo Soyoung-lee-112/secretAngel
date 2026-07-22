@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎁 마니또 뽑기</title>
+<style>
+  :root{
+    --red:#e0455f;
+    --green:#2c9e6b;
+    --gold:#e8b923;
+    --bg:#fdf6ee;
+    --card:#ffffff;
+    --text:#33302a;
+    --muted:#8a8378;
+    --border:#ecdfc9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:24px 14px 60px;
+  }
+  .container{max-width:520px;margin:0 auto;}
+  h1{
+    text-align:center;
+    font-size:26px;
+    margin-bottom:4px;
+  }
+  .subtitle{
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+    margin-bottom:24px;
+  }
+  .tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:20px;
+  }
+  .tab-btn{
+    flex:1;
+    padding:12px 8px;
+    border:none;
+    border-radius:12px;
+    background:#f1e7d4;
+    color:var(--muted);
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .tab-btn.active{
+    background:var(--red);
+    color:#fff;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:22px;
+    margin-bottom:16px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.03);
+  }
+  .hidden{display:none !important;}
+  label{
+    font-size:13px;
+    font-weight:600;
+    color:var(--muted);
+    display:block;
+    margin-bottom:6px;
+  }
+  input[type=text], select{
+    width:100%;
+    padding:11px 12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    font-size:15px;
+    background:#fffdf9;
+    color:var(--text);
+  }
+  input[type=text]:focus, select:focus{
+    outline:2px solid var(--gold);
+    outline-offset:0;
+  }
+  .name-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:8px;
+  }
+  .name-row input{flex:1;}
+  .icon-btn{
+    width:40px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:#fff;
+    font-size:16px;
+    cursor:pointer;
+    color:var(--muted);
+  }
+  .icon-btn:hover{background:#fbeeee;color:var(--red);}
+  .add-btn{
+    width:100%;
+    padding:10px;
+    border:1px dashed var(--border);
+    border-radius:10px;
+    background:transparent;
+    color:var(--muted);
+    font-size:14px;
+    cursor:pointer;
+    margin-bottom:16px;
+  }
+  .primary-btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:var(--red);
+    color:#fff;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .primary-btn:hover{background:#c73a51;}
+  .primary-btn:disabled{background:#e3b7bf;cursor:not-allowed;}
+  .secondary-btn{
+    width:100%;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:#fff;
+    color:var(--text);
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:10px;
+  }
+  .error-msg{
+    color:var(--red);
+    font-size:13px;
+    margin-top:8px;
+    min-height:16px;
+  }
+  .result-box{
+    margin-top:18px;
+  }
+  .link-field{
+    display:flex;
+    gap:6px;
+    margin-bottom:6px;
+  }
+  .link-field input{
+    flex:1;
+    font-size:12px;
+    background:#f6f1e4;
+  }
+  .copy-btn{
+    padding:0 14px;
+    border:none;
+    border-radius:10px;
+    background:var(--green);
+    color:#fff;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .copy-btn.copied{background:var(--gold);}
+  .notice{
+    background:#fff7e0;
+    border:1px solid #f0dc9a;
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:13px;
+    color:#7a6212;
+    margin:14px 0;
+    line-height:1.5;
+  }
+  .code-list{
+    margin-top:12px;
+  }
+  .code-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    margin-bottom:8px;
+    background:#fffdf9;
+  }
+  .code-name{font-weight:700;font-size:14px;}
+  .code-value{
+    font-family:monospace;
+    font-size:16px;
+    letter-spacing:1px;
+    color:var(--red);
+    font-weight:700;
+  }
+  .code-row .copy-btn{padding:6px 12px;font-size:12px;}
+  .reveal-box{
+    text-align:center;
+    padding:30px 10px;
+  }
+  .reveal-box .gift{font-size:48px;margin-bottom:10px;}
+  .reveal-box .target{
+    font-size:24px;
+    font-weight:800;
+    color:var(--red);
+    margin:6px 0 4px;
+  }
+  .reveal-box .label{color:var(--muted);font-size:14px;}
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    margin-top:30px;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎁 마니또 뽑기</h1>
+  <p class="subtitle">직접 만나지 않아도, 온라인으로 안전하게 마니또 추첨</p>
+
+  <div class="tabs">
+    <button class="tab-btn" id="tabDrawBtn">추첨하기 (주최자)</button>
+    <button class="tab-btn" id="tabCheckBtn">내 마니또 확인</button>
+  </div>
+
+  <!-- 추첨 화면 -->
+  <div id="drawView">
+    <div class="card" id="drawFormCard">
+      <label>참여할 친구들의 이름</label>
+      <div id="nameRows"></div>
+      <button class="add-btn" id="addNameBtn">+ 이름 추가</button>
+      <button class="primary-btn" id="drawBtn">🎲 추첨하기</button>
+      <div class="error-msg" id="drawError"></div>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <label>① 이 링크를 단체 채팅방에 공유하세요</label>
+      <div class="link-field">
+        <input type="text" id="shareLinkInput" readonly>
+        <button class="copy-btn" id="copyLinkBtn">복사</button>
+      </div>
+      <div class="notice">
+        링크만으로는 아무도 결과를 볼 수 없습니다. 아래 개인 코드를 <b>각자에게 1:1로만</b> 몰래 보내주세요. 코드를 알아야 본인 결과만 확인할 수 있어요.
+      </div>
+      <label>② 아래 코드를 각자에게 개인적으로 전달하세요</label>
+      <div class="code-list" id="codeList"></div>
+      <button class="secondary-btn" id="redrawBtn">🔄 다시 추첨하기</button>
+    </div>
+  </div>
+
+  <!-- 확인 화면 -->
+  <div id="checkView" class="hidden">
+    <div class="card" id="checkFormCard">
+      <p id="checkIntro" class="notice">주최자에게 받은 링크로 들어오면 참가자 명단이 자동으로 뜹니다. 본인 이름을 고르고, 개인적으로 받은 코드를 입력하세요.</p>
+      <label>내 이름</label>
+      <select id="nameSelect"></select>
+      <label style="margin-top:12px;">개인 코드</label>
+      <input type="text" id="codeInput" placeholder="예: A3F7Q9">
+      <button class="primary-btn" id="checkBtn" style="margin-top:16px;">🔓 결과 확인하기</button>
+      <div class="error-msg" id="checkError"></div>
+    </div>
+    <div class="card hidden" id="revealCard">
+      <div class="reveal-box">
+        <div class="gift">🎉</div>
+        <div class="label"><span id="revealName"></span>님의 마니또는...</div>
+        <div class="target" id="revealTarget"></div>
+        <div class="label">비밀을 꼭 지켜주세요 🤫</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    이 사이트는 서버나 데이터베이스 없이 브라우저 안에서만 동작해요.<br>
+    추첨 결과는 링크(URL)에 암호화되어 담기며, 각자의 코드로만 복호화됩니다.
+  </footer>
+</div>
+
+<script>
+(function(){
+  const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // 헷갈리는 0/O/1/I/L 제외
+
+  function randomCode(len){
+    let out = "";
+    const arr = new Uint32Array(len);
+    crypto.getRandomValues(arr);
+    for(let i=0;i<len;i++) out += CODE_CHARS[arr[i] % CODE_CHARS.length];
+    return out;
+  }
+
+  function bufToB64(buf){
+    return btoa(String.fromCharCode(...new Uint8Array(buf)));
+  }
+  function b64ToBuf(b64){
+    const bin = atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    return arr.buffer;
+  }
+
+  async function deriveKey(passphrase, saltBuf){
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      "raw", enc.encode(passphrase), {name:"PBKDF2"}, false, ["deriveKey"]
+    );
+    return crypto.subtle.deriveKey(
+      {name:"PBKDF2", salt:saltBuf, iterations:120000, hash:"SHA-256"},
+      baseKey,
+      {name:"AES-GCM", length:256},
+      false,
+      ["encrypt","decrypt"]
+    );
+  }
+
+  async function encryptTarget(name, code, targetName){
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(name + ":" + code, salt);
+    const enc = new TextEncoder();
+    const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, enc.encode(targetName));
+    return { salt: bufToB64(salt), iv: bufToB64(iv), ct: bufToB64(ct) };
+  }
+
+  async function decryptTarget(name, code, entry){
+    const key = await deriveKey(name + ":" + code, b64ToBuf(entry.salt));
+    const dec = await crypto.subtle.decrypt(
+      {name:"AES-GCM", iv:b64ToBuf(entry.iv)}, key, b64ToBuf(entry.ct)
+    );
+    return new TextDecoder().decode(dec);
+  }
+
+  // 자기 자신이 걸리지 않는 완전한 무작위 순열(derangement) 생성
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+  function generateDerangement(n){
+    if(n < 2) return null;
+    const idx = [...Array(n).keys()];
+    let perm, tries = 0;
+    do{
+      perm = shuffle(idx);
+      tries++;
+      if(tries > 5000) return null;
+    } while(perm.some((v,i)=>v===i));
+    return perm;
+  }
+
+  // ---------- 탭 전환 ----------
+  const tabDrawBtn = document.getElementById('tabDrawBtn');
+  const tabCheckBtn = document.getElementById('tabCheckBtn');
+  const drawView = document.getElementById('drawView');
+  const checkView = document.getElementById('checkView');
+
+  function showDraw(){
+    tabDrawBtn.classList.add('active');
+    tabCheckBtn.classList.remove('active');
+    drawView.classList.remove('hidden');
+    checkView.classList.add('hidden');
+  }
+  function showCheck(){
+    tabCheckBtn.classList.add('active');
+    tabDrawBtn.classList.remove('active');
+    checkView.classList.remove('hidden');
+    drawView.classList.add('hidden');
+  }
+  tabDrawBtn.addEventListener('click', showDraw);
+  tabCheckBtn.addEventListener('click', showCheck);
+
+  // ---------- 이름 입력 (추첨 화면) ----------
+  const nameRows = document.getElementById('nameRows');
+  function addNameRow(value){
+    const row = document.createElement('div');
+    row.className = 'name-row';
+    row.innerHTML = `<input type="text" placeholder="이름 입력" value="${value||''}">
+      <button type="button" class="icon-btn" title="삭제">✕</button>`;
+    row.querySelector('.icon-btn').addEventListener('click', ()=>{
+      if(nameRows.children.length > 2){ row.remove(); }
+    });
+    nameRows.appendChild(row);
+  }
+  for(let i=0;i<8;i++) addNameRow('');
+  document.getElementById('addNameBtn').addEventListener('click', ()=>addNameRow(''));
+
+  // ---------- 추첨 실행 ----------
+  const drawBtn = document.getElementById('drawBtn');
+  const drawError = document.getElementById('drawError');
+  const resultCard = document.getElementById('resultCard');
+  const drawFormCard = document.getElementById('drawFormCard');
+
+  drawBtn.addEventListener('click', async ()=>{
+    drawError.textContent = '';
+    const inputs = [...nameRows.querySelectorAll('input')];
+    const names = inputs.map(i=>i.value.trim()).filter(v=>v.length>0);
+
+    if(names.length < 2){
+      drawError.textContent = '이름을 2명 이상 입력해주세요.';
+      return;
+    }
+    const uniqueNames = new Set(names);
+    if(uniqueNames.size !== names.length){
+      drawError.textContent = '이름이 중복됩니다. 서로 다른 이름(별명)을 입력해주세요.';
+      return;
+    }
+
+    drawBtn.disabled = true;
+    drawBtn.textContent = '추첨 중...';
+
+    const perm = generateDerangement(names.length);
+    if(!perm){
+      drawError.textContent = '추첨에 실패했어요. 다시 시도해주세요.';
+      drawBtn.disabled = false;
+      drawBtn.textContent = '🎲 추첨하기';
+      return;
+    }
+
+    const codes = names.map(()=>randomCode(6));
+    const entries = [];
+    for(let i=0;i<names.length;i++){
+      const target = names[perm[i]];
+      const entry = await encryptTarget(names[i], codes[i], target);
+      entries.push({ name: names[i], ...entry });
+    }
+
+    const payload = { v:1, names, entries };
+    const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
+    const baseUrl = location.origin + location.pathname;
+    const shareLink = baseUrl + '#data=' + encoded;
+
+    document.getElementById('shareLinkInput').value = shareLink;
+    const codeList = document.getElementById('codeList');
+    codeList.innerHTML = '';
+    names.forEach((n, i)=>{
+      const row = document.createElement('div');
+      row.className = 'code-row';
+      row.innerHTML = `<span class="code-name">${escapeHtml(n)}</span>
+        <span class="code-value">${codes[i]}</span>
+        <button class="copy-btn" data-copy="${codes[i]}">복사</button>`;
+      codeList.appendChild(row);
+    });
+    codeList.querySelectorAll('.copy-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>doCopy(btn, btn.getAttribute('data-copy')));
+    });
+
+    drawFormCard.classList.add('hidden');
+    resultCard.classList.remove('hidden');
+    drawBtn.disabled = false;
+    drawBtn.textContent = '🎲 추첨하기';
+  });
+
+  document.getElementById('redrawBtn').addEventListener('click', ()=>{
+    resultCard.classList.add('hidden');
+    drawFormCard.classList.remove('hidden');
+  });
+
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function doCopy(btn, text){
+    navigator.clipboard.writeText(text).then(()=>{
+      const orig = btn.textContent;
+      btn.textContent = '복사됨!';
+      btn.classList.add('copied');
+      setTimeout(()=>{ btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
+    }).catch(()=>{
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      btn.textContent = '복사됨!';
+      setTimeout(()=>{ btn.textContent = '복사'; }, 1500);
+    });
+  }
+  document.getElementById('copyLinkBtn').addEventListener('click', ()=>{
+    doCopy(document.getElementById('copyLinkBtn'), document.getElementById('shareLinkInput').value);
+  });
+
+  // ---------- 결과 확인 화면 ----------
+  let currentPayload = null;
+
+  function loadFromHash(){
+    const hash = location.hash;
+    if(!hash.startsWith('#data=')) return false;
+    try{
+      const encoded = hash.slice(6);
+      const json = decodeURIComponent(escape(atob(decodeURIComponent(encoded))));
+      const payload = JSON.parse(json);
+      if(!payload.names || !payload.entries) return false;
+      currentPayload = payload;
+      const sel = document.getElementById('nameSelect');
+      sel.innerHTML = '<option value="">이름을 선택하세요</option>' +
+        payload.names.map(n=>`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      return true;
+    }catch(e){
+      return false;
+    }
+  }
+
+  const checkBtn = document.getElementById('checkBtn');
+  const checkError = document.getElementById('checkError');
+  const checkFormCard = document.getElementById('checkFormCard');
+  const revealCard = document.getElementById('revealCard');
+
+  checkBtn.addEventListener('click', async ()=>{
+    checkError.textContent = '';
+    if(!currentPayload){
+      checkError.textContent = '주최자에게 받은 링크로 다시 접속해주세요.';
+      return;
+    }
+    const name = document.getElementById('nameSelect').value;
+    const code = document.getElementById('codeInput').value.trim().toUpperCase();
+    if(!name){ checkError.textContent = '이름을 선택해주세요.'; return; }
+    if(!code){ checkError.textContent = '개인 코드를 입력해주세요.'; return; }
+
+    const entry = currentPayload.entries.find(e=>e.name===name);
+    if(!entry){ checkError.textContent = '데이터를 찾을 수 없습니다.'; return; }
+
+    checkBtn.disabled = true;
+    checkBtn.textContent = '확인 중...';
+    try{
+      const target = await decryptTarget(name, code, entry);
+      document.getElementById('revealName').textContent = name;
+      document.getElementById('revealTarget').textContent = '🎁 ' + target;
+      checkFormCard.classList.add('hidden');
+      revealCard.classList.remove('hidden');
+    }catch(e){
+      checkError.textContent = '코드가 올바르지 않습니다. 다시 확인해주세요.';
+    }finally{
+      checkBtn.disabled = false;
+      checkBtn.textContent = '🔓 결과 확인하기';
+    }
+  });
+
+  // ---------- 초기화 ----------
+  if(loadFromHash()){
+    showCheck();
+  } else {
+    showDraw();
+  }
+})();
+</script>
+</body>
+</html>
